@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>a little reflection, for you</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
+
+  :root{
+    --sky-top:#3f7fd6;
+    --sky-mid:#7cb3ec;
+    --sky-low:#bfe0f7;
+    --hill-far:#8fc15c;
+    --hill-near:#5a9c3a;
+    --hill-shadow:#48802c;
+    --panel:#f7f2e2;
+    --panel-edge:#2b2b2b;
+    --ink:#2b2b2b;
+    --accent:#e8607a;
+    --accent-deep:#b8405e;
+    --gold:#e3b23c;
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ height:100%; }
+  body{
+    margin:0;
+    font-family:'VT323', monospace;
+    color:var(--ink);
+    overflow-x:hidden;
+    -webkit-font-smoothing:none;
+  }
+
+  /* ---------- SCENE ---------- */
+  .scene{
+    position:fixed;
+    inset:0;
+    background:linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 45%, var(--sky-low) 68%);
+    overflow:hidden;
+    z-index:0;
+  }
+
+  .hill{
+    position:absolute;
+    left:-10%;
+    width:120%;
+    bottom:0;
+  }
+  .hill-far{
+    height:38%;
+    background:var(--hill-far);
+    clip-path: polygon(0% 60%, 12% 48%, 26% 55%, 40% 40%, 55% 52%, 70% 38%, 85% 50%, 100% 42%, 100% 100%, 0% 100%);
+  }
+  .hill-near{
+    height:26%;
+    background:linear-gradient(180deg, var(--hill-near) 0%, var(--hill-shadow) 100%);
+    clip-path: polygon(0% 55%, 15% 68%, 30% 50%, 48% 66%, 62% 45%, 78% 62%, 100% 48%, 100% 100%, 0% 100%);
+  }
+
+  /* pixel clouds via stacked box-shadow blocks */
+  .cloud{
+    position:absolute;
+    width:12px; height:12px;
+    background:#ffffff;
+    box-shadow:
+      12px 0 0 #fff, 24px 0 0 #fff, 36px 0 0 #fff,
+      -12px 12px 0 #fff, 0 12px 0 #fff, 12px 12px 0 #fff, 24px 12px 0 #fff, 36px 12px 0 #fff, 48px 12px 0 #fff,
+      0 -12px 0 #fff, 12px -12px 0 #fff, 24px -12px 0 #fff;
+    opacity:.92;
+    filter: drop-shadow(0 4px 0 rgba(0,0,0,0.03));
+    animation: drift linear infinite;
+  }
+  .cloud.c1{ top:8%;  left:-15%; transform:scale(1.6);  animation-duration:70s; }
+  .cloud.c2{ top:16%; left:-15%; transform:scale(1.0);  animation-duration:95s; animation-delay:-30s; }
+  .cloud.c3{ top:4%;  left:-15%; transform:scale(0.8);  animation-duration:60s; animation-delay:-10s; }
+  .cloud.c4{ top:24%; left:-15%; transform:scale(1.3);  animation-duration:110s; animation-delay:-55s; }
+
+  @keyframes drift{
+    from{ transform:translateX(0) scale(var(--s,1)); }
+    to{ transform:translateX(130vw) scale(var(--s,1)); }
+  }
+
+  /* ---------- WINDOW ---------- */
+  .stage{
+    position:relative;
+    z-index:2;
+    min-height:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:28px 16px;
+  }
+
+  .pixel-frame{
+    clip-path: polygon(
+      0 8px, 8px 8px, 8px 0,
+      calc(100% - 8px) 0, calc(100% - 8px) 8px, 100% 8px,
+      100% calc(100% - 8px), calc(100% - 8px) calc(100% - 8px), calc(100% - 8px) 100%,
+      8px 100%, 8px calc(100% - 8px), 0 calc(100% - 8px)
+    );
+  }
+
+  .window{
+    width:100%;
+    max-width:460px;
+    background:var(--panel);
+    border:3px solid var(--panel-edge);
+    box-shadow: 8px 8px 0 rgba(0,0,0,0.35);
+    animation: rise .6s ease-out;
+  }
+  @keyframes rise{
+    from{ opacity:0; transform:translateY(24px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+
+  .titlebar{
+    background:repeating-linear-gradient(90deg, var(--accent-deep) 0 6px, var(--accent) 6px 12px);
+    color:#fff5f6;
+    font-family:'Press Start 2P', monospace;
+    font-size:10px;
+    letter-spacing:.5px;
+    padding:10px 10px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    border-bottom:3px solid var(--panel-edge);
+  }
+  .titlebar span{ text-shadow:1px 1px 0 rgba(0,0,0,.35); }
+  .dots{ display:flex; gap:6px; }
+  .dots i{
+    width:9px; height:9px; display:inline-block;
+    background:#fff5f6; border:2px solid var(--panel-edge);
+  }
+
+  .content{ padding:26px 22px 24px; }
+
+  .progress-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:16px;
+    font-family:'Press Start 2P', monospace;
+    font-size:9px;
+    color:var(--accent-deep);
+  }
+  .progress-bar{
+    flex:1;
+    margin-left:12px;
+    height:10px;
+    background:#e7ddc2;
+    border:2px solid var(--panel-edge);
+    display:flex;
+    overflow:hidden;
+  }
+  .progress-bar i{
+    flex:1;
+    background:transparent;
+    border-right:2px solid var(--panel-edge);
+  }
+  .progress-bar i:last-child{ border-right:none; }
+  .progress-bar i.filled{ background:var(--accent); }
+
+  /* speech bubble question */
+  .bubble{
+    position:relative;
+    background:#fffdf6;
+    border:3px solid var(--panel-edge);
+    padding:20px 18px 22px;
+    margin-bottom:8px;
+    min-height:110px;
+    display:flex;
+    align-items:center;
+  }
+  .bubble:after{
+    content:"";
+    position:absolute;
+    left:28px; bottom:-14px;
+    width:14px; height:14px;
+    background:#fffdf6;
+    border-left:3px solid var(--panel-edge);
+    border-bottom:3px solid var(--panel-edge);
+    transform:rotate(-45deg);
+  }
+  .qtext{
+    font-size:20px;
+    line-height:1.35;
+    opacity:0;
+    transform:translateY(6px);
+  }
+  .qtext.show{ animation: fadein .5s ease forwards; }
+  @keyframes fadein{
+    to{ opacity:1; transform:translateY(0); }
+  }
+
+  textarea{
+    width:100%;
+    margin-top:22px;
+    min-height:150px;
+    resize:vertical;
+    background:#fffdf6;
+    border:3px solid var(--panel-edge);
+    padding:14px;
+    font-family:'VT323', monospace;
+    font-size:19px;
+    line-height:1.4;
+    color:var(--ink);
+    outline:none;
+  }
+  textarea:focus{
+    box-shadow: 0 0 0 3px var(--gold);
+  }
+  textarea::placeholder{ color:#9c9483; }
+
+  .shake{ animation: shake .35s; }
+  @keyframes shake{
+    0%,100%{ transform:translateX(0); }
+    25%{ transform:translateX(-6px); }
+    75%{ transform:translateX(6px); }
+  }
+
+  .actions{
+    margin-top:20px;
+    display:flex;
+    justify-content:flex-end;
+  }
+
+  .btn{
+    font-family:'Press Start 2P', monospace;
+    font-size:11px;
+    color:#fff5f6;
+    background:var(--accent);
+    border:3px solid var(--panel-edge);
+    padding:12px 18px;
+    cursor:pointer;
+    box-shadow: 4px 4px 0 rgba(0,0,0,0.35);
+    transition: transform .08s ease;
+  }
+  .btn:hover{ background:var(--accent-deep); }
+  .btn:active{ transform:translate(3px,3px); box-shadow:1px 1px 0 rgba(0,0,0,0.35); }
+  .btn:focus-visible{ outline:3px solid var(--gold); outline-offset:2px; }
+
+  /* ---------- ENDING ---------- */
+  .ending{
+    display:none;
+    text-align:center;
+    padding:8px 6px 4px;
+  }
+  .ending.show{ display:block; animation: fadein .7s ease; }
+
+  .cat{
+    font-family:'VT323', monospace;
+    font-size:16px;
+    line-height:1.15;
+    white-space:pre;
+    color:var(--ink);
+    display:inline-block;
+    text-align:left;
+    margin:6px auto 14px;
+  }
+
+  .thankyou-title{
+    font-family:'Press Start 2P', monospace;
+    font-size:13px;
+    color:var(--accent-deep);
+    margin-bottom:14px;
+    line-height:1.6;
+  }
+  .thankyou-text{
+    font-size:20px;
+    line-height:1.5;
+    max-width:360px;
+    margin:0 auto;
+  }
+
+  .hearts{
+    position:relative;
+    height:0;
+  }
+  .hearts span{
+    position:absolute;
+    bottom:0;
+    font-size:16px;
+    opacity:0;
+    animation: floatup 3.5s ease-in infinite;
+  }
+  @keyframes floatup{
+    0%{ opacity:0; transform:translateY(0) scale(.8); }
+    15%{ opacity:1; }
+    100%{ opacity:0; transform:translateY(-140px) scale(1.1); }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .cloud, .window, .qtext, .ending, .hearts span{ animation:none !important; }
+  }
+
+  @media (max-width:420px){
+    .qtext{ font-size:18px; }
+    textarea{ font-size:17px; }
+    .titlebar{ font-size:9px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="scene">
+  <div class="cloud c1"></div>
+  <div class="cloud c2"></div>
+  <div class="cloud c3"></div>
+  <div class="cloud c4"></div>
+  <div class="hill hill-far"></div>
+  <div class="hill hill-near"></div>
+</div>
+
+<div class="stage">
+  <div class="window pixel-frame">
+    <div class="titlebar">
+      <span>us.exe</span>
+      <div class="dots"><i></i><i></i><i></i></div>
+    </div>
+
+    <div class="content" id="content">
+
+      <div id="quizView">
+        <div class="progress-row">
+          <span id="progressLabel">1 / 4</span>
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <div class="bubble pixel-frame">
+          <div class="qtext show" id="qtext"></div>
+        </div>
+
+        <textarea id="answer" placeholder="take your time... write from wherever you're really at"></textarea>
+
+        <div class="actions">
+          <button class="btn" id="nextBtn">next &gt;</button>
+        </div>
+      </div>
+
+      <div class="ending" id="endingView">
+        <div class="hearts" id="hearts"></div>
+        <pre class="cat">  /\_/\
+ ( ^.^ )
+ (")_(")  &lt;3</pre>
+        <div class="thankyou-title">thank you</div>
+        <p class="thankyou-text">
+          Thank you for opening your heart and letting me see what's really
+          inside it. However you answered, whatever you're feeling — I'm
+          grateful you trusted me with it. I love you, and I'm so glad
+          we're building this together.
+        </p>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  const questions = [
+    "When you think about me when I'm not around, what do you genuinely feel? What is your lived emotional experience in those moments?",
+    "What are the things you value most about having me in your life, and what would my absence mean to you?",
+    "When have you felt the most loved and truly seen by me, and where do you think we can understand each other even better?",
+    "Do you feel like we've created a truly safe space for each other to be our completely authentic selves?"
+  ];
+
+  let current = 0;
+  const answers = [];
+
+  const qtext = document.getElementById('qtext');
+  const answer = document.getElementById('answer');
+  const nextBtn = document.getElementById('nextBtn');
+  const progressLabel = document.getElementById('progressLabel');
+  const progressBar = document.getElementById('progressBar');
+  const quizView = document.getElementById('quizView');
+  const endingView = document.getElementById('endingView');
+  const hearts = document.getElementById('hearts');
+
+  function buildProgressBar(){
+    progressBar.innerHTML = '';
+    for(let i=0;i<questions.length;i++){
+      const seg = document.createElement('i');
+      progressBar.appendChild(seg);
+    }
+  }
+
+  function renderQuestion(){
+    progressLabel.textContent = (current+1) + ' / ' + questions.length;
+    [...progressBar.children].forEach((seg, i)=>{
+      seg.classList.toggle('filled', i <= current);
+    });
+
+    qtext.classList.remove('show');
+    void qtext.offsetWidth; // reflow to restart animation
+    qtext.textContent = questions[current];
+    qtext.classList.add('show');
+
+    answer.value = answers[current] || '';
+    nextBtn.textContent = (current === questions.length - 1) ? 'finish <3' : 'next >';
+  }
+
+  function spawnHearts(){
+    const positions = [20, 45, 70, 55, 30, 80];
+    positions.forEach((left, i)=>{
+      const s = document.createElement('span');
+      s.textContent = '♥';
+      s.style.left = left + '%';
+      s.style.animationDelay = (i * 0.6) + 's';
+      hearts.appendChild(s);
+    });
+  }
+
+  nextBtn.addEventListener('click', ()=>{
+    answers[current] = answer.value;
+
+    if(current < questions.length - 1){
+      current++;
+      renderQuestion();
+    } else {
+      quizView.style.display = 'none';
+      endingView.classList.add('show');
+      spawnHearts();
+    }
+  });
+
+  buildProgressBar();
+  renderQuestion();
+</script>
+
+</body>
+</html>
